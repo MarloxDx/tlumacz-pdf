@@ -95,7 +95,18 @@ elif sys.platform == "darwin":
 
     def _get(name):
         r = _run(["find-generic-password", "-s", SERVICE, "-a", name, "-w"])
-        return r.stdout.rstrip("\n") if r.returncode == 0 else None
+        if r.returncode != 0:
+            return None
+        out = r.stdout.rstrip("\n")
+        # macOS `security -w` prints UTF-8 bytes as hex when the value contains non-ASCII characters
+        if out and len(out) % 2 == 0 and all(c in "0123456789abcdefABCDEF" for c in out):
+            try:
+                raw = bytes.fromhex(out).decode("utf-8")
+                if not raw.isascii():
+                    return raw
+            except (ValueError, UnicodeDecodeError):
+                pass
+        return out
 
     def _delete(name):
         _run(["delete-generic-password", "-s", SERVICE, "-a", name])
