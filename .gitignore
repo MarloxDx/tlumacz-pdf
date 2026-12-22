@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.venv-build/
+
+# build output
+build/
+dist/
+installer_output/
+
+# offline models (downloaded by tools/pobierz_model.py) and partial downloads
+models/
+*.part
+
+# system files
+.DS_Store
+Thumbs.db
