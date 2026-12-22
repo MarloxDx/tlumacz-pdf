@@ -26,6 +26,7 @@ from . import theme as W
 from .cache import TranslationCache
 from .i18n import t, tr
 from .pdf_engine import PdfTranslator, source_of
+from .preview import PreviewWindow
 from .translators import (ENGINES, LANGS, ServiceDown, TranslationFailed, TranslatorError,
                           cache_engine_id, make_translator)
 
@@ -331,6 +332,7 @@ class App(_BaseTk):
         self.log_file = settings.data_dir() / "log.txt"
         self.running = False
         self.settings_win = None
+        self.preview_win = None
 
         self._build()
         f = self.f
@@ -464,6 +466,10 @@ class App(_BaseTk):
         self.tv.bind("<Delete>", lambda e: self.remove_selected())
         self.tv.bind("<BackSpace>", lambda e: self.remove_selected())
         self.tv.bind("<Double-1>", self._open_row)
+        self.tv.bind("<space>", lambda e: self.open_preview())
+        self.tv.bind("<Button-3>", self._row_menu)
+        if IS_MAC:
+            self.tv.bind("<Button-2>", self._row_menu)
 
         if DND_FILES:
             for wdg in (self.card, inner, self.empty, box, self.tv):
@@ -485,6 +491,10 @@ class App(_BaseTk):
                    command=self.clear_list).pack(side="left")
         self.count_lbl = ttk.Label(self.listbar, style="Small.TLabel")
         self.count_lbl.pack(side="right")
+        self.preview_btn = ttk.Button(self.listbar, text=t("preview"), style="Link.TButton",
+                                      command=self.open_preview)
+        self.preview_btn.pack(side="right", padx=(0, s(8)))
+        Tooltip(self.preview_btn, t("preview_tip", tr("Spacja", "Space")))
 
         # --- formularz (etykiety po lewej, jak w ustawieniach macOS)
         form = ttk.Frame(body)
@@ -574,6 +584,8 @@ class App(_BaseTk):
             wdg.destroy()
         self._build()
         self.geometry(geo)
+        if self.preview_win is not None and self.preview_win.winfo_exists():
+            self.preview_win.rebuild()
 
     # ------------------------------------------------------------ ustawienia ↔ UI
     def _load_cfg_into_ui(self):
@@ -651,6 +663,10 @@ class App(_BaseTk):
             self.listbar.pack_forget()
             self.empty.pack(fill="both", expand=True)
         self.count_lbl.configure(text=i18n.plural("n_files", n))
+        if hasattr(self, "preview_btn"):
+            self.preview_btn.configure(state="normal" if n else "disabled")
+        if self.preview_win is not None and self.preview_win.winfo_exists():
+            self.preview_win._refresh_file_switcher()
 
     def _is_output(self, p):
         return files.is_output(p, self.cfg, scan=True)
@@ -840,6 +856,9 @@ class App(_BaseTk):
             messagebox.showwarning(t("overwrite_title"), msg, parent=self)
             return
         self._save()
+        if self.preview_win is not None and self.preview_win.winfo_exists():
+            self.preview_win.release_outputs()
+            self.preview_win.on_batch_state(True)
         for job in jobs:
             iid = job["iid"]
             it = self.items[iid]
@@ -913,6 +932,9 @@ class App(_BaseTk):
                     src, job["dst"], mode=mode, bilingual_dst=job["bi"],
                     on_page=lambda i, k, idx=idx, iid=iid: q.put(("page", iid, idx, n, i, k)))
                 ok += 1
+                q.put(("saved", iid,
+                       str(job["dst"]) if mode in ("translated", "both") else "",
+                       str(job["bi"]) if mode in ("bilingual", "both") else ""))
                 q.put(("status", iid, t("st_done", pages, int(time.time() - ft)), "ok"))
                 log(f"✔ {src.name} → {', '.join(p.name for p in job['targets'])}")
             except InterruptedError:
@@ -945,6 +967,13 @@ class App(_BaseTk):
                 kind = msg[0]
                 if kind == "log":
                     self._log(msg[1])
+                elif kind == "saved":
+                    _, iid, dst_s, bi_s = msg
+                    if iid in self.items:
+                        self.items[iid]["last_dst"] = dst_s
+                        self.items[iid]["last_bi"] = bi_s
+                        if self.preview_win is not None and self.preview_win.winfo_exists():
+                            self.preview_win.on_file_updated(iid)
                 elif kind == "status":
                     _, iid, text, tag = msg
                     if iid in self.items:
@@ -985,6 +1014,8 @@ class App(_BaseTk):
                     head = t("stopped") if self.stop_event.is_set() else t("finished")
                     self.status_lbl.configure(text=f"{head} · {summary}")
                     self._log(summary)
+                    if self.preview_win is not None and self.preview_win.winfo_exists():
+                        self.preview_win.on_batch_state(False)
                     self.bell()
         except queue.Empty:
             pass
@@ -1006,6 +1037,55 @@ class App(_BaseTk):
         elif self.order:
             open_path(self.items[self.order[0]]["path"].parent)
 
+    def _icon_path(self):
+        return resource_path("assets/icon.ico")
+
+    def open_preview(self, iid=None):
+        if iid is None:
+            sel = self.tv.selection()
+            iid = sel[0] if sel else (self.order[0] if self.order else None)
+        if not iid or iid not in self.items:
+            return
+        if self.preview_win is not None and self.preview_win.winfo_exists():
+            self.preview_win.lift()
+            if self.preview_win.iid != iid:
+                self.preview_win.set_file(iid)
+            return
+        self.preview_win = PreviewWindow(self, iid)
+
+    def _row_menu(self, event):
+        iid = self.tv.identify_row(event.y)
+        if not iid or iid not in self.items:
+            return
+        if iid not in self.tv.selection():
+            self.tv.selection_set(iid)
+            self.tv.focus(iid)
+        it = self.items[iid]
+        menu = tk.Menu(self, tearoff=0, bg=W.CARD_BG, fg=W.LABEL,
+                       activebackground=W.ACCENT_FILL, activeforeground="#ffffff",
+                       bd=0, relief="flat")
+        menu.add_command(label=t("pv_preview_menu"), command=lambda: self.open_preview(iid))
+        menu.add_separator()
+        cand = []
+        if it.get("last_dst"):
+            cand.append(Path(it["last_dst"]))
+        if it.get("last_bi"):
+            cand.append(Path(it["last_bi"]))
+        cand += self._targets(it, self.cfg)
+        out_p = next((p for p in cand if p.exists()), None)
+        if out_p is not None:
+            menu.add_command(label=t("pv_file_open_trans"), command=lambda p=out_p: open_path(p))
+        menu.add_command(label=t("pv_file_open_orig"), command=lambda: open_path(it["path"]))
+        menu.add_command(label=t("pv_file_show_folder"),
+                         command=lambda: open_path(out_p.parent if out_p else it["path"].parent))
+        if not self.running:
+            menu.add_separator()
+            menu.add_command(label=t("remove"), command=self.remove_selected)
+        try:
+            menu.tk_popup(event.x_root, event.y_root)
+        finally:
+            menu.grab_release()
+
     def open_settings(self, focus=None):
         if self.settings_win is not None and self.settings_win.winfo_exists():
             self.settings_win.lift()
@@ -1019,6 +1099,8 @@ class App(_BaseTk):
             self.stop_event.set()
             if self.worker is not None and self.worker.is_alive():
                 self.worker.join(timeout=3.0)
+        if self.preview_win is not None and self.preview_win.winfo_exists():
+            self.preview_win.close()
         try:
             self._ui_into_cfg()
             self._save()

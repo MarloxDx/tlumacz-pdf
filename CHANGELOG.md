@@ -3,6 +3,18 @@
 All notable changes to Tłumacz PDF are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] – 2026-12-22
+
+### Added
+- **Side-by-side preview window.** Click **Preview** under the file list, press `Space` (or right-click a file) to inspect the original and the translated PDF side by side at the same scale, with **Side by side / Original / Translation** modes, synchronized scrolling, zoom (`−` / `+` / `Fit` or `Ctrl` + scroll wheel), page navigation (`←` / `→`, jump to page), and a quick file switcher.
+- **Live single-page preview before translating the whole file.** When a file has not been translated yet, the preview lets you translate just the current page in memory (using the configured engine and translation memory, without leaving files in your folder) so you can verify layout and quality first.
+- **Bilingual fallback in preview.** If only the bilingual output exists, the preview extracts and shows the translation half next to the original.
+- **Zero Windows file locks for normal files.** PDFs up to 64 MB are loaded into memory so an open preview never blocks re-translating or overwriting the result on Windows.
+- **Polish and English language picker in the Windows installer.** The setup wizard now always lets you choose **English** or **Polski** (defaulting to your system language) and applies that choice on first launch without touching existing settings on upgrade.
+
+### Fixed
+- Documentation and release notes now state **macOS 14+ (Sonoma)** as the required macOS version, matching the bundled libraries.
+
 ## [1.0.0] – 2026-12-22
 
 First public release.
@@ -21,4 +33,5 @@ First public release.
 - **No sleep during long jobs** (Windows and macOS): the computer stays awake while a batch is being translated.
 - Windows installer in English and Polish (no administrator rights needed), a portable ZIP, and DMGs for macOS on Apple Silicon and Intel, all built automatically with GitHub Actions.
 
+[1.1.0]: https://github.com/MarloxDx/tlumacz-pdf/releases/tag/v1.1.0
 [1.0.0]: https://github.com/MarloxDx/tlumacz-pdf/releases/tag/v1.0.0

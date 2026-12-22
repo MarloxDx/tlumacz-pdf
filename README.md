@@ -8,7 +8,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/MarloxDx/tlumacz-pdf?label=download&color=007aff)](https://github.com/MarloxDx/tlumacz-pdf/releases/latest)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
-![Platforms](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%2011%2B%20%7C%20Linux%20(source)-lightgrey)
+![Platforms](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%2014%2B%20%7C%20Linux%20(source)-lightgrey)
 [![Build](https://github.com/MarloxDx/tlumacz-pdf/actions/workflows/build.yml/badge.svg)](https://github.com/MarloxDx/tlumacz-pdf/actions/workflows/build.yml)
 
 English · [Polski](README.pl.md)
@@ -25,6 +25,7 @@ English · [Polski](README.pl.md)
 - **Never touches the original.** The result is always a new file. If the chosen name or folder would overwrite the source PDF, the app refuses and tells you why.
 - **Works offline.** The default engine runs on your CPU: no internet, no account, no key and no character limit. Your files never leave your computer.
 - **Bilingual output.** Get the original and the translation side by side on each page, or both files at once.
+- **Side-by-side preview.** Compare the original and translated PDFs together (synchronized scrolling, zoom, page jump), or preview a single page live in memory before translating the whole file. Press `Space` or click **Preview**.
 - **Batch translation.** Add files or whole folders (with subfolders), or drag and drop them onto the window. Results go next to the originals or into a folder of your choice, with the folder structure kept.
 - **Resumable.** A translation memory (SQLite) remembers what was already translated. Stop a long job and start it again later: finished files are skipped and nothing is translated twice.
 - **More engines when you want them:** Google Translate, DeepL, Claude (Anthropic) and OpenAI-compatible servers, including local Ollama and LM Studio.
@@ -37,6 +38,8 @@ English · [Polski](README.pl.md)
 <img src="docs/screenshots/main-light.png" width="820" alt="Tłumacz PDF in the light theme with the Polish interface">
 <br><br>
 <img src="docs/screenshots/bilingual.png" width="820" alt="A bilingual PDF page: the original on the left, the translation on the right">
+<br><br>
+<img src="docs/screenshots/preview-dark.png" width="820" alt="Side-by-side preview window in the dark theme comparing original and translation">
 </div>
 
 ## Download
@@ -47,12 +50,12 @@ Get the latest version from the **[Releases page](https://github.com/MarloxDx/tl
 |---|---|
 | Windows 10 / 11 (64-bit), installer | `TlumaczPDF-Setup-<version>.exe` |
 | Windows 10 / 11 (64-bit), portable | `TlumaczPDF-Portable-<version>.zip` |
-| macOS 11+ on Apple Silicon (M1 and newer) | `TlumaczPDF-macOS-AppleSilicon-<version>.dmg` |
-| macOS 11+ on Intel | `TlumaczPDF-macOS-Intel-<version>.dmg` |
+| macOS 14+ on Apple Silicon (M1 and newer) | `TlumaczPDF-macOS-AppleSilicon-<version>.dmg` |
+| macOS 14+ on Intel | `TlumaczPDF-macOS-Intel-<version>.dmg` |
 
 `SHA256SUMS.txt` on the same page lists the checksums of all files.
 
-- **Installer:** run it and follow the steps. It needs no administrator rights, adds a Start menu entry (and a desktop icon if you want one) and can be removed in *Settings → Apps*.
+- **Installer:** run it, pick **English** or **Polski** (your system language is pre-selected) and follow the steps. The chosen language is also applied on first launch without touching existing settings on upgrades. It needs no administrator rights, adds a Start menu entry (and a desktop icon if you want one) and can be removed in *Settings → Apps*.
 - **Portable ZIP:** unzip it anywhere and run `TlumaczPDF.exe`. Nothing is installed, but settings are still saved in your user profile (see below).
 - **macOS:** open the `.dmg` and drag **Tłumacz PDF** into **Applications**.
 

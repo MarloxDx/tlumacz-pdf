@@ -75,6 +75,7 @@ def main():
     test_keystore()
     test_settings_secrets()
     test_offline()
+    test_single_page_preview()
 
 
 def test_long_text():
@@ -745,6 +746,36 @@ def test_offline():
     assert "lis" in res[0].lower(), res[0]
     assert "help@example.com" in res[1], res[1][:200]
     print("OK: tłumacz offline:", res[0])
+
+
+def test_single_page_preview():
+    """Podgląd pojedynczej strony: w pamięci (bez zapisu obok oryginału), z obrotem, obrazem i linkiem."""
+    with tempfile.TemporaryDirectory() as d:
+        src = Path(d) / "src.pdf"
+        build(str(src))
+        before = {p.name for p in Path(d).iterdir()}
+        eng = PdfTranslator(FakeTranslator())
+        for idx in (0, 2):                        # strona 1 i obrócona strona 3
+            pdf_bytes, segs = eng.translate_single_page(src, idx)
+            assert segs > 0 and pdf_bytes.startswith(b"%PDF")
+            out = fitz.open(stream=pdf_bytes, filetype="pdf")
+            try:
+                assert out.page_count == 1
+                p = out[0]
+                assert len(p.get_images()) == 1, f"strona {idx + 1}: zgubiony obraz"
+                assert len(p.get_links()) == 1, f"strona {idx + 1}: zgubiony link"
+                assert "Zażółć gęślą jaźń" in p.get_text(), f"strona {idx + 1}: brak polskich znaków"
+                if idx == 2:
+                    assert p.rotation == 90, f"zgubiono obrót strony 3: {p.rotation}"
+            finally:
+                out.close()
+        assert {p.name for p in Path(d).iterdir()} == before, "translate_single_page nie powinien tworzyć plików"
+        try:
+            eng.translate_single_page(src, 99)
+            raise AssertionError("oczekiwano błędu dla nieistniejącej strony")
+        except RuntimeError:
+            pass
+    print("OK: podgląd jednej strony (w pamięci, obrót 90°, obraz i link zachowane)")
 
 
 if __name__ == "__main__":

@@ -877,6 +877,50 @@ class PdfTranslator:
         replace_file(tmp, dst)
         return n, total
 
+    def translate_single_page(self, src, page_index):
+        """Tłumaczy jedną stronę do pamięci (bajty PDF) – na potrzeby szybkiego
+        podglądu obok oryginału, bez zapisu na dysku."""
+        src = Path(src)
+        src_doc = open_pdf(src)
+        single = None
+        try:
+            if src_doc.needs_pass:
+                raise RuntimeError(tr("Plik jest zabezpieczony hasłem", "The file is password protected"))
+            if not src_doc.is_pdf:
+                raise RuntimeError(tr("To nie jest plik PDF", "This is not a PDF file"))
+            if src_doc.page_count == 0:
+                raise RuntimeError(tr("Plik nie ma żadnych stron", "The file has no pages"))
+            if not 0 <= page_index < src_doc.page_count:
+                raise RuntimeError(tr(f"Brak strony {page_index + 1}", f"Page {page_index + 1} doesn't exist"))
+            single = fitz.open()
+            single.insert_pdf(src_doc, from_page=page_index, to_page=page_index)
+        finally:
+            src_doc.close()
+        first_new_xref = single.xref_length()
+        self.found = 0
+        errors = []
+        try:
+            if self.stop_event is not None and self.stop_event.is_set():
+                raise InterruptedError("Przerwano")
+            total = 0
+            try:
+                total = self.translate_page(single[0])
+            except (InterruptedError, KeyboardInterrupt, TranslatorError, TranslationFailed):
+                raise
+            except Exception as e:
+                errors.append(e)
+            if total == 0:
+                raise RuntimeError(self._nothing_done(single, errors))
+            try:
+                single.subset_fonts()
+            except Exception:
+                pass
+            fix_tounicode(single, first_new_xref)
+            return single.tobytes(garbage=3, deflate=True, deflate_fonts=True), total
+        finally:
+            if single is not None:
+                single.close()
+
     def _nothing_done(self, doc, errors):
         """Czytelny powód, dla którego nic nie zostało przetłumaczone."""
         if errors:

@@ -1,11 +1,11 @@
 ﻿; Instalator Windows dla Tłumacza PDF (Inno Setup 6).
 ; Najpierw zbuduj program (PyInstaller -> dist\TlumaczPDF\), potem:
 ;     iscc installer.iss
-; build.ps1 i GitHub Actions podają wersję z app\__init__.py:  iscc /DMyAppVersion=1.0.0 installer.iss
+; build.ps1 i GitHub Actions podają wersję z app\__init__.py:  iscc /DMyAppVersion=1.1.0 installer.iss
 
 #define MyAppName "Tłumacz PDF"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0"
+  #define MyAppVersion "1.1.0"
 #endif
 #define MyAppExe "TlumaczPDF.exe"
 #define MyAppURL "https://github.com/MarloxDx/tlumacz-pdf"
@@ -42,8 +42,8 @@ MinVersion=10.0
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 CloseApplications=yes
-; język instalatora wg systemu; okno wyboru tylko, gdy system nie jest ani PL, ani EN
-ShowLanguageDialog=auto
+; zawsze pokazuj wybór języka instalatora (angielski / polski, domyślnie wg systemu)
+ShowLanguageDialog=yes
 
 [Languages]
 ; pierwszy na liście jest domyślny, gdy język systemu nie pasuje
@@ -63,3 +63,24 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Tasks: deskto
 
 [Run]
 Filename: "{app}\{#MyAppExe}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  CfgDir, CfgPath, LangCode: string;
+begin
+  if CurStep = ssPostInstall then
+  begin
+    CfgDir := ExpandConstant('{userappdata}\TlumaczPDF');
+    CfgPath := CfgDir + '\config.json';
+    if not FileExists(CfgPath) then
+    begin
+      if ActiveLanguage = 'polish' then
+        LangCode := 'pl'
+      else
+        LangCode := 'en';
+      if ForceDirectories(CfgDir) then
+        SaveStringToFile(CfgPath, '{' + #13#10 + '  "ui_lang": "' + LangCode + '"' + #13#10 + '}' + #13#10, False);
+    end;
+  end;
+end;

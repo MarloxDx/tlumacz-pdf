@@ -80,7 +80,7 @@ app = BUNDLE(
         "CFBundleDisplayName": APP_NAME,
         "CFBundleShortVersionString": VERSION,
         "CFBundleVersion": VERSION,
-        "LSMinimumSystemVersion": "11.0",
+        "LSMinimumSystemVersion": "14.0",
         "NSHighResolutionCapable": True,          # ostry tekst na ekranach Retina
         "LSApplicationCategoryType": "public.app-category.productivity",
         "NSHumanReadableCopyright": "Tłumacz PDF, licencja AGPL-3.0",

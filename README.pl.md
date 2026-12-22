@@ -8,7 +8,7 @@
 
 [![Najnowsza wersja](https://img.shields.io/github/v/release/MarloxDx/tlumacz-pdf?label=pobierz&color=007aff)](https://github.com/MarloxDx/tlumacz-pdf/releases/latest)
 [![Licencja: AGPL-3.0](https://img.shields.io/badge/licencja-AGPL--3.0-blue)](LICENSE)
-![Systemy](https://img.shields.io/badge/system-Windows%2010%2F11%20%7C%20macOS%2011%2B%20%7C%20Linux%20(z%20kodu)-lightgrey)
+![Systemy](https://img.shields.io/badge/system-Windows%2010%2F11%20%7C%20macOS%2014%2B%20%7C%20Linux%20(z%20kodu)-lightgrey)
 [![Budowanie](https://github.com/MarloxDx/tlumacz-pdf/actions/workflows/build.yml/badge.svg)](https://github.com/MarloxDx/tlumacz-pdf/actions/workflows/build.yml)
 
 [English](README.md) · Polski
@@ -23,6 +23,7 @@
 - **Nie rusza oryginału.** Wynik zawsze trafia do nowego pliku. Gdyby wybrana nazwa albo folder miały nadpisać oryginał, program odmówi i powie dlaczego.
 - **Działa bez internetu.** Domyślny tłumacz pracuje na Twoim komputerze. Nie trzeba konta ani klucza. Nie ma limitu znaków. Pliki nigdzie nie są wysyłane.
 - **Wersja dwujęzyczna.** Oryginał i tłumaczenie obok siebie na każdej stronie. Możesz też dostać oba pliki naraz.
+- **Podgląd obok siebie.** Porównuj oryginał z przekładem naraz (wspólne przewijanie, powiększenie, zmiana stron) albo przetłumacz jedną stronę na żywo w pamięci przed uruchomieniem całego pliku. Naciśnij `Spację` albo kliknij **Podgląd**.
 - **Wiele plików naraz.** Dodaj pliki albo całe foldery (także podfoldery). Możesz je po prostu przeciągnąć na okno.
 - **Można przerwać i wrócić.** Program pamięta, co już przetłumaczył. Po ponownym starcie gotowe pliki są pomijane, a nic nie jest tłumaczone drugi raz.
 - **Inne tłumacze do wyboru:** Google, DeepL, Claude, OpenAI oraz Ollama i LM Studio na własnym komputerze.
@@ -35,6 +36,8 @@
 <img src="docs/screenshots/main-dark.png" width="820" alt="Tłumacz PDF w motywie ciemnym">
 <br><br>
 <img src="docs/screenshots/bilingual.png" width="820" alt="Strona dwujęzyczna: oryginał po lewej, tłumaczenie po prawej">
+<br><br>
+<img src="docs/screenshots/preview-light.png" width="820" alt="Okno podglądu obok siebie z oryginałem po lewej i przekładem po prawej">
 </div>
 
 ## Pobieranie i instalacja
@@ -45,12 +48,12 @@ Najnowszą wersję pobierzesz ze strony **[Releases](https://github.com/MarloxDx
 |---|---|
 | Windows 10 i 11, instalator | `TlumaczPDF-Setup-<wersja>.exe` |
 | Windows 10 i 11, bez instalacji | `TlumaczPDF-Portable-<wersja>.zip` |
-| Mac z procesorem Apple (M1 i nowsze) | `TlumaczPDF-macOS-AppleSilicon-<wersja>.dmg` |
-| Mac z procesorem Intel | `TlumaczPDF-macOS-Intel-<wersja>.dmg` |
+| Mac z procesorem Apple (macOS 14+, M1 i nowsze) | `TlumaczPDF-macOS-AppleSilicon-<wersja>.dmg` |
+| Mac z procesorem Intel (macOS 14+) | `TlumaczPDF-macOS-Intel-<wersja>.dmg` |
 
 Plik `SHA256SUMS.txt` na tej samej stronie zawiera sumy kontrolne wszystkich plików (pozwalają sprawdzić, że plik nie został uszkodzony ani podmieniony).
 
-- **Instalator:** uruchom go i klikaj „Dalej”. Nie potrzeba uprawnień administratora. Program pojawi się w menu Start, a jeśli zechcesz, także na pulpicie. Usuniesz go jak każdy inny program, w Ustawieniach Windows, w części „Aplikacje”.
+- **Instalator:** uruchom go, wybierz **Polski** albo **English** (język systemu jest zaznaczony od razu) i klikaj „Dalej”. Wybrany język trafi też do programu przy pierwszym uruchomieniu (przy aktualizacji stare ustawienia zostają bez zmian). Nie potrzeba uprawnień administratora. Program pojawi się w menu Start, a jeśli zechcesz, także na pulpicie. Usuniesz go jak każdy inny program, w Ustawieniach Windows, w części „Aplikacje”.
 - **Wersja bez instalacji (ZIP):** rozpakuj plik w dowolnym miejscu i uruchom `TlumaczPDF.exe`.
 - **Mac:** otwórz plik `.dmg` i przeciągnij **Tłumacz PDF** do folderu **Aplikacje**.
 

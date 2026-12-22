@@ -174,10 +174,10 @@ jobs:
           APP_VERSION: ${{ steps.version.outputs.version }}
         run: python -m PyInstaller TlumaczPDF_mac.spec --noconfirm --clean
 
-      - name: Check that the app runs on macOS 11
+      - name: Check that the app runs on macOS 14
         run: |
-          if ! python tools/sprawdz_macos.py "dist/Tłumacz PDF.app" 11.0; then
-            echo "::warning::Some bundled files need a newer macOS than 11.0 (see the list above). Update the README or pin older wheels."
+          if ! python tools/sprawdz_macos.py "dist/Tłumacz PDF.app" 14.0; then
+            echo "::warning::Some bundled files need a newer macOS than 14.0 (see the list above). Update the README or pin older wheels."
           fi
 
       - name: Make the DMG
@@ -243,8 +243,8 @@ jobs:
           |---|---|
           | Windows 10 / 11 (64-bit), installer | `TlumaczPDF-Setup-@V@.exe` |
           | Windows 10 / 11 (64-bit), portable | `TlumaczPDF-Portable-@V@.zip` |
-          | macOS 11+ on Apple Silicon (M1 and newer) | `TlumaczPDF-macOS-AppleSilicon-@V@.dmg` |
-          | macOS 11+ on Intel | `TlumaczPDF-macOS-Intel-@V@.dmg` |
+          | macOS 14+ on Apple Silicon (M1 and newer) | `TlumaczPDF-macOS-AppleSilicon-@V@.dmg` |
+          | macOS 14+ on Intel | `TlumaczPDF-macOS-Intel-@V@.dmg` |
 
           The files are not code-signed. On Windows, click **More info → Run anyway**. On macOS, right-click the app and choose **Open** (or use **System Settings → Privacy & Security → Open Anyway**).
           `SHA256SUMS.txt` lists the checksums of all files.
